@@ -34,6 +34,7 @@ notice missing:
 | Firefox's settings | `firefox.settings.services.mozilla.com` and the hosts beside it | They hold revoked certificates and the repairs Firefox makes to sites |
 | The lists of dangerous sites | `safebrowsing.googleapis.com` | They protect the browser on the sites it opens |
 | The H.264 codec | `aus5.mozilla.org`, `ciscobinary.openh264.org` | A page can ask which codecs a browser has |
+| The Widevine module, amd64 only | `update.googleapis.com`, `edgedl.me.gvt1.com`, `www.google.com` | A page asking for protected playback (`requestMediaKeySystemAccess`) is told at once where it is off; Firefox has none for Linux on arm64 |
 | A push connection | `push.services.mozilla.com` | A page can ask for a push subscription |
 | Whether the network is up, and over what | `firefox-portal-detection.com`, `example.org`, `cloudflare-dns.com`, `ipv4only.arpa` | What a site sees of a connection without these checks is not measured |
 

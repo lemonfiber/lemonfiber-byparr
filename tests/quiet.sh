@@ -14,7 +14,8 @@ byparr=$run-byparr
 tools=alpine:3.24.4@sha256:f59abe656b692d901e184be3445e084786602108599d2a51d229c0f5a48c71bf
 page=page.test
 held=60
-# What the browser still asks for by itself, each kept for the reason README.md gives.
+# What the browser still asks for by itself, each kept for the reason README.md gives. The
+# last three are the Widevine module's, which only the amd64 browser asks for.
 left_on='
 firefox.settings.services.mozilla.com
 firefox-settings.mozilla-backup.org
@@ -28,7 +29,10 @@ push.services.mozilla.com
 firefox-portal-detection.com
 example.org
 cloudflare-dns.com
-ipv4only.arpa'
+ipv4only.arpa
+update.googleapis.com
+edgedl.me.gvt1.com
+www.google.com'
 failed=0
 
 cleanup() {
