@@ -1,0 +1,24 @@
+# The image started on a network with no way out and held to what it asks for by itself, by
+# tests/quiet.sh.
+name: quiet
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
+  cancel-in-progress: true
+jobs:
+  quiet:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Build the image
+        run: docker build --quiet --tag lemonfiber-byparr:test .
+      - name: Hold it to what it promises
+        run: bash tests/quiet.sh lemonfiber-byparr:test

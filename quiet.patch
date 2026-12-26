@@ -1,0 +1,57 @@
+diff --git a/src/utils.py b/src/utils.py
+index 48f152b..059ed0a 100644
+--- a/src/utils.py
++++ b/src/utils.py
+@@ -47,6 +47,23 @@ class TimeoutTimer(BaseModel):
+         return max(0, self.duration - (time.perf_counter() - self.start_time))
+ 
+ 
++# What the browser asks for by itself, for no page and nobody: the count of its launches,
++# its reports to Mozilla, its region and city, Mozilla's studies, the new tab page's
++# stories, advertisements, weather and picture, and the listings of its own add-ons.
++ASKED_BY_ITSELF = {
++    "invisible_firefox.usage_ping.enabled": False,
++    "datareporting.healthreport.uploadEnabled": False,
++    "datareporting.usage.uploadEnabled": False,
++    "browser.region.network.url": "",
++    "app.normandy.enabled": False,
++    "browser.newtabpage.activity-stream.discoverystream.enabled": False,
++    "browser.newtabpage.activity-stream.showWeather": False,
++    "browser.newtabpage.activity-stream.widgets.pictureOfTheDay.endpoint": "",
++    "browser.topsites.contile.enabled": False,
++    "browser.urlbar.merino.endpointURL": "",
++    "extensions.getAddons.cache.enabled": False,
++}
++
+ MIN_WAIT_MS = 1.0
+ 
+ 
+@@ -117,8 +134,19 @@ class RememberedLookup[T]:
+             self._failures = 0
+ 
+ 
++ask_egress_ip = invisible_geo.discover_egress_ip
++
++
++def egress_ip_if_used(proxy: dict[str, str] | None = None, **kwargs: object) -> str:
++    """Ask for the egress IP, unless a set timezone and locale leave it no use."""
++    if not proxy and "auto" not in (BROWSER_TIMEZONE or "auto", BROWSER_LOCALE or "auto"):
++        message = "not looked up, BROWSER_TIMEZONE and BROWSER_LOCALE are set"
++        raise GeoTimezoneError(message)
++    return ask_egress_ip(proxy, **kwargs)
++
++
+ # shortcut: private invisible-core seams (no public parameter in 55.50); tests/utils_test.py guards them, switch to an upstream option if one appears.
+-discover_egress_ip = RememberedLookup(invisible_geo.discover_egress_ip)
++discover_egress_ip = RememberedLookup(egress_ip_if_used)
+ ensure_geoip_mmdb = RememberedLookup(
+     invisible_download.ensure_geoip_mmdb,  # pyright: ignore[reportPrivateImportUsage]
+     GEOIP_RETRY_SECONDS,
+@@ -265,6 +293,7 @@ async def get_browser(
+         locale=locale,
+         timezone=timezone,
+         extra_prefs={
++            **ASKED_BY_ITSELF,
+             "devtools.jsonview.enabled": False,
+             "browser.tabs.remote.useCrossOriginOpenerPolicy": False,
+             "browser.tabs.remote.useCrossOriginEmbedderPolicy": False,
