@@ -14,3 +14,4 @@ FROM ghcr.io/thephaseless/byparr:3.1.1@sha256:c66fa161187b8fa527bfad7eefa2647ea1
 COPY --from=patched /app/src/utils.py /app/src/utils.py
 COPY NOTICE.md /app/NOTICE.md
 HEALTHCHECK --interval=30s --timeout=5s --start-period=60s --retries=3 CMD curl -fsS -o /dev/null "http://127.0.0.1:${PORT}/openapi.json"
+USER 1000
